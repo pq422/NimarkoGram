@@ -88,18 +88,8 @@ jobs:
         
           yes | sdkmanager --licenses >/dev/null || true
           
-          sdkmanager --install \
+          sdkmanager --install platform-tools 'platforms;android-36' 'build-tools;36.0.0' 'ndk;26.3.11579264' 'cmake;3.22.1'
           
-            'platform-tools' \
-            
-            'platforms;android-36' \
-            
-            'build-tools;36.0.0' \
-            
-            'ndk;26.3.11579264' \
-            
-            'cmake;3.22.1'
-            
           printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
           
       - name: Build APK for the user's armeabi-v7a phone
@@ -110,12 +100,8 @@ jobs:
         
           chmod +x ./gradlew
           
-          ./gradlew --no-daemon --console=plain \
+          ./gradlew --no-daemon --console=plain -PngArmV7aOnly assembleAfatRelease
           
-            -PngArmV7aOnly \
-            
-            assembleAfatRelease
-            
       - name: Verify APK and Geph binary
       
         shell: bash
@@ -149,13 +135,6 @@ jobs:
           if-no-files-found: error
           
           retention-days: 14
-
-
-
-
-
-
-
 
 
 
