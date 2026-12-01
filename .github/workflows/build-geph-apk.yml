@@ -1,5 +1,7 @@
 name: Build NimarkoGram Geph APK
 
+
+
 on:
 
   workflow_dispatch:
@@ -20,14 +22,20 @@ on:
       
       - '.github/workflows/build-geph-apk.yml'
       
+
+
 permissions:
 
   contents: read
   
+
+
 env:
 
   GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx10g
   
+
+
 jobs:
 
   build-v7a:
@@ -61,6 +69,14 @@ jobs:
           java-version: '21'
           
           cache: gradle
+          
+      - name: Set up Python for Chaquopy
+      
+        uses: actions/setup-python@v6
+        
+        with:
+        
+          python-version: '3.11'
           
       - name: Configure Android SDK
       
@@ -135,6 +151,13 @@ jobs:
           if-no-files-found: error
           
           retention-days: 14
+          
+
+
+
+
+
+
 
 
 
