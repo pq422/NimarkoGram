@@ -1,0 +1,160 @@
+name: Build NimarkoGram Geph v7a
+
+
+
+on:
+
+  workflow_dispatch:
+  
+
+
+permissions:
+
+  contents: read
+  
+
+
+jobs:
+
+  build:
+  
+    runs-on: ubuntu-22.04
+    
+    timeout-minutes: 180
+    
+    steps:
+    
+      - name: Checkout
+      
+        uses: actions/checkout@v4
+        
+        with:
+        
+          submodules: recursive
+          
+          fetch-depth: 1
+          
+
+
+      - name: Set up JDK 17
+      
+        uses: actions/setup-java@v4
+        
+        with:
+        
+          distribution: temurin
+          
+          java-version: '17'
+          
+          cache: gradle
+          
+
+
+      - name: Set up Python 3.11
+      
+        uses: actions/setup-python@v5
+        
+        with:
+        
+          python-version: '3.11'
+          
+          cache: pip
+          
+
+
+      - name: Set up Android SDK
+      
+        uses: android-actions/setup-android@v3
+        
+
+
+      - name: Install Android build dependencies
+      
+        run: |
+        
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1" "ndk;26.3.11579264"
+          
+          yes | sdkmanager --licenses >/dev/null || true
+          
+
+
+      - name: Build v7a release APK
+      
+        env:
+        
+          GRADLE_OPTS: -Xmx8g -Dorg.gradle.daemon=false
+          
+        run: ./gradlew :TMessagesProj_App:assembleAfatRelease --no-daemon -PngArmV7aOnly --stacktrace
+        
+
+
+      - name: Verify APK contents
+      
+        run: |
+        
+          APK=$(find TMessagesProj_App/build/outputs/apk -type f -name '*.apk' | head -1)
+          
+          test -n "$APK"
+          
+          unzip -l "$APK" | grep 'lib/armeabi-v7a/libgeph5.so'
+          
+          sha256sum "$APK"
+          
+
+
+      - name: Upload APK artifact
+      
+        uses: actions/upload-artifact@v4
+        
+        with:
+        
+          name: NimarkoGram-Geph-armeabi-v7a-release
+          
+          path: TMessagesProj_App/build/outputs/apk/**/*.apk
+          
+          if-no-files-found: error
+          
+          retention-days: 14
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
