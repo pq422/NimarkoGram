@@ -292,10 +292,11 @@ android {
         // single APK runs everywhere. CMake compiles the full native set for each ABI; prebuilt
         // static libs (ffmpeg/boringssl/tde2e) ship both. (Was arm64-only.)
         ndk {
-            // Fast dev iteration: pass -PngArm64Only to build arm64-v8a alone (skips the armeabi-v7a
-            // native pass, ~halving CMake time). Release stays hybrid for old-device coverage.
+            // Fast iteration: select one ABI to avoid compiling the full native set twice.
             if (project.hasProperty('ngArm64Only')) {
                 abiFilters 'arm64-v8a'
+            } else if (project.hasProperty('ngArmV7aOnly')) {
+                abiFilters 'armeabi-v7a'
             } else {
                 abiFilters 'arm64-v8a', 'armeabi-v7a'
             }

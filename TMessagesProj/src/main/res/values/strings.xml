@@ -11681,4 +11681,12 @@
     <string name="FpnvConsentSimSlot">SIM Slot</string>
     <string name="FpnvConsentSimSlotValue">SIM %1$d</string>
     <string name="FpnvConsentPhoneNumber">Phone Number</string>
+    <string name="GephTitle">Geph Engine</string>
+    <string name="GephAccountCode">Geph account code</string>
+    <string name="GephAccountInfo">Enter your Geph account code. The engine will run locally; configure Telegram SOCKS5 manually at 127.0.0.1:20850.</string>
+    <string name="GephInvalidCode">The Geph account code is invalid.</string>
+    <string name="GephInfo">Tap to enter your Geph account code and start the engine. Then add SOCKS5 manually: 127.0.0.1:20850.</string>
+    <string name="GephRunningInfo">Geph is running. Add SOCKS5 manually in Telegram: 127.0.0.1:20850. Tap to stop the engine.</string>
+    <string name="GephStarted">Geph engine started. Configure SOCKS5 manually at 127.0.0.1:20850.</string>
+    <string name="GephStartFailed">Geph could not start. Check the account code and try again.</string>
 </resources>

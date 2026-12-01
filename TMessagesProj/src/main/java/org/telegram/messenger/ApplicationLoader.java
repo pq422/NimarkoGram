@@ -505,6 +505,11 @@ public class ApplicationLoader extends Application {
 
         super.onCreate();
 
+        try {
+            GephController.restoreIfEnabled(this);
+        } catch (Throwable ignored) {
+        }
+
         app.nimarkogram.messenger.utils.ui.SystemTextPaint.configure(
                 nmRawResources().getConfiguration(), app.nimarkogram.messenger.AppConfig.systemFonts);
         try {

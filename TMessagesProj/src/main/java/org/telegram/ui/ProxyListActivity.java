@@ -34,7 +34,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
@@ -47,6 +49,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.GephController;
 import org.telegram.messenger.DownloadController;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
@@ -620,7 +623,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         });
         listView.setOnItemClickListener((view, position) -> {
             if (position == nimarkoVpnRow) {
-                org.telegram.messenger.browser.Browser.openUrl(getParentActivity(), "https://t.me/NimarkoVPN_Bot");
+                toggleGeph();
                 return;
             }
             if (position == useProxyRow) {
@@ -835,6 +838,54 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
         });
 
         return fragmentView;
+    }
+
+    private void toggleGeph() {
+        if (GephController.isRunning()) {
+            GephController.stop();
+            updateRows(true);
+            return;
+        }
+        String account = GephController.getAccount(getParentActivity());
+        if (account.length() < 16) {
+            final EditText input = new EditText(getParentActivity());
+            input.setSingleLine(true);
+            input.setHint(getString(R.string.GephAccountCode));
+            input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+            input.setPadding(AndroidUtilities.dp(24), 0, AndroidUtilities.dp(24), 0);
+            AlertDialog dialog = new AlertDialog.Builder(getParentActivity())
+                    .setTitle(getString(R.string.GephTitle))
+                    .setMessage(getString(R.string.GephAccountInfo))
+                    .setView(input)
+                    .setNegativeButton(getString(R.string.Cancel), null)
+                    .setPositiveButton(getString(R.string.Save), (d, which) -> {
+                        String normalized = GephController.normalizeAccount(input.getText().toString());
+                        if (normalized.length() < 16) {
+                            Toast.makeText(getParentActivity(), getString(R.string.GephInvalidCode), Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        GephController.saveAccount(getParentActivity(), normalized);
+                        toggleGeph();
+                    }).create();
+            showDialog(dialog);
+            return;
+        }
+        new Thread(() -> {
+            try {
+                GephController.start(getParentActivity());
+                AndroidUtilities.runOnUIThread(() -> {
+                    updateRows(true);
+                    Toast.makeText(getParentActivity(), getString(R.string.GephStarted), Toast.LENGTH_LONG).show();
+                });
+            } catch (Exception e) {
+                FileLog.e(e);
+                AndroidUtilities.runOnUIThread(() -> {
+                    GephController.stop();
+                    updateRows(true);
+                    Toast.makeText(getParentActivity(), getString(R.string.GephStartFailed), Toast.LENGTH_LONG).show();
+                });
+            }
+        }, "geph5-start").start();
     }
 
     @Override
@@ -1261,7 +1312,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                 }
                 case VIEW_TYPE_PROMO: {
                     TextCell cell = (TextCell) holder.itemView;
-                        cell.setTextAndColorfulIcon(getString(R.string.NM_ProxyVpnPromo),
+                        cell.setTextAndColorfulIcon(getString(R.string.GephTitle),
                             R.drawable.pill_proxy, Theme.getColor(Theme.key_statisticChartLine_green), false);
                     break;
                 }
@@ -1291,7 +1342,7 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
                     } else if (position == rotationTimeoutInfoRow) {
                         cell.setText(getString(R.string.ProxyRotationTimeoutInfo));
                     } else if (position == nimarkoVpnInfoRow) {
-                        cell.setText(getString(R.string.NM_ProxyVpnBotInfo));
+                        cell.setText(getString(GephController.isRunning() ? R.string.GephRunningInfo : R.string.GephInfo));
                     }
                     break;
                 }
